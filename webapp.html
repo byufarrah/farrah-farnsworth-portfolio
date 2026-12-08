@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BYU Buildings Trivia</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: #f1f4f8;
+      color: #17243a;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .game-card {
+      width: min(100%, 720px);
+      padding: clamp(24px, 5vw, 48px);
+      background: white;
+      border: 1px solid #dce3ed;
+      border-radius: 20px;
+      box-shadow: 0 12px 35px #152b4b18;
+    }
+
+    .back-link {
+      color: #174a8b;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .eyebrow {
+      margin: 32px 0 8px;
+      color: #174a8b;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #123b6d;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      line-height: 1.1;
+    }
+
+    .intro {
+      max-width: 55ch;
+      color: #536176;
+      line-height: 1.6;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      margin-top: 12px;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 10px;
+      background: #174a8b;
+      color: white;
+      font-weight: 700;
+    }
+
+    .primary-button:hover {
+      background: #0f3566;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0 12px;
+      color: #536176;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      border-radius: 99px;
+      background: #e5eaf1;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #f2bd3f;
+      transition: width 200ms ease;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: clamp(1.2rem, 4vw, 1.55rem);
+      line-height: 1.4;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer-button {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #dce3ed;
+      border-radius: 10px;
+      background: white;
+      color: #17243a;
+      text-align: left;
+    }
+
+    .answer-button:hover:not(:disabled),
+    .answer-button:focus-visible {
+      border-color: #174a8b;
+      background: #f4f8fd;
+    }
+
+    .answer-button:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .answer-button.correct-answer {
+      border-color: #218353;
+      background: #eaf7ef;
+    }
+
+    .answer-button.wrong-answer {
+      border-color: #bd4545;
+      background: #fff0f0;
+    }
+
+    .feedback {
+      min-height: 56px;
+      margin: 20px 0 8px;
+      color: #34445b;
+      line-height: 1.6;
+    }
+
+    .source-link {
+      display: inline-block;
+      margin: 4px 0 16px;
+      color: #174a8b;
+      font-weight: 700;
+    }
+
+    .result-score {
+      margin: 20px 0;
+      color: #174a8b;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+
+      .stats {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game-card">
+    <a class="back-link" href="fromscratch.html">← Back to the From-Scratch Page</a>
+
+    <p class="eyebrow">Campus history challenge</p>
+    <h1>BYU Buildings Trivia</h1>
+    <p class="intro">
+      How well do you know the stories behind BYU's buildings?
+      Each round shuffles the questions and answer choices.
+    </p>
+
+    <section id="welcome">
+      <p class="intro">Answer nine questions and see how many campus facts you know.</p>
+      <button id="start-button" class="primary-button" type="button">Start the Quiz</button>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="stats">
+        <span id="question-count">Question 1 of 9</span>
+        <span>Score: <span id="score">0</span></span>
+      </div>
+
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Quiz progress"
+        aria-valuemin="0"
+        aria-valuemax="9"
+        aria-valuenow="0">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <h2 id="question"></h2>
+      <div id="choices" class="choices"></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+      <a id="source-link" class="source-link" target="_blank" rel="noopener" hidden></a>
+      <br>
+      <button id="next-button" class="primary-button" type="button" hidden>Next Question</button>
+    </section>
+
+    <section id="results" hidden>
+      <h2>Round complete!</h2>
+      <p id="final-score" class="result-score"></p>
+      <p id="final-message" class="intro"></p>
+      <button id="restart-button" class="primary-button" type="button">Play Again</button>
+    </section>
+  </main>
+
+  <script>
+    const questionBank = [
+      {
+        question: "What was the first structure on the site of today's BYU campus?",
+        answers: [
+          "The Karl G. Maeser Building",
+          "The Harold B. Lee Library",
+          "The Wilkinson Student Center",
+          "The Museum of Art"
+        ],
+        correct: "The Karl G. Maeser Building",
+        fact: "The Maeser Building was the first structure on what is now the BYU campus.",
+        sourceName: "BYU McKay School of Education",
+        sourceUrl: "https://education.byu.edu/news/becoming-beacons"
+      },
+      {
+        question: "In what year was the Maeser Memorial Building completed?",
+        answers: ["1891", "1903", "1911", "1925"],
+        correct: "1911",
+        fact: "The Maeser Memorial Building was completed in 1911 and became the first permanent building on upper campus.",
+        sourceName: "BYU Magazine: 100 Years on Temple Hill",
+        sourceUrl: "https://magazine.byu.edu/article/100-years-on-temple-hill/"
+      },
+      {
+        question: "Where did the Harold B. Lee Library begin?",
+        answers: [
+          "As books kept in Karl G. Maeser's office",
+          "In the Marriott Center",
+          "In the Maeser Building's bell tower",
+          "In a room at the Museum of Art"
+        ],
+        correct: "As books kept in Karl G. Maeser's office",
+        fact: "The library began as a small collection of books kept in Karl G. Maeser's office.",
+        sourceName: "Harold B. Lee Library history",
+        sourceUrl: "https://lib.byu.edu/about/history/"
+      },
+      {
+        question: "What happened to the early library collection when the Lewis Building burned in 1884?",
+        answers: [
+          "It was destroyed in the fire",
+          "It was moved to the Maeser Building",
+          "It was donated to the Museum of Art",
+          "It was shipped to Salt Lake City"
+        ],
+        correct: "It was destroyed in the fire",
+        fact: "The fire destroyed the Lewis Building and the library collection housed there.",
+        sourceName: "Harold B. Lee Library history",
+        sourceUrl: "https://lib.byu.edu/about/history/"
+      },
+      {
+        question: "When the Heber J. Grant Library opened in 1925, what was moved into it?",
+        answers: [
+          "40,000 books and 35,000 pamphlets",
+          "5,000 books and 1,000 maps",
+          "100,000 books and 10,000 pamphlets",
+          "Only the university's newspapers"
+        ],
+        correct: "40,000 books and 35,000 pamphlets",
+        fact: "The new library was dedicated on October 15, 1925, and received 40,000 books and 35,000 pamphlets.",
+        sourceName: "Harold B. Lee Library history",
+        sourceUrl: "https://lib.byu.edu/about/history/"
+      },
+      {
+        question: "What was the Harold B. Lee Library called before it received its current name?",
+        answers: [
+          "The J. Reuben Clark Library",
+          "The Ernest L. Wilkinson Library",
+          "The Heber J. Grant Reading Room",
+          "The Brigham Young Memorial Library"
+        ],
+        correct: "The J. Reuben Clark Library",
+        fact: "The J. Reuben Clark Library was renamed the Harold B. Lee Library in 1973.",
+        sourceName: "Harold B. Lee Library history",
+        sourceUrl: "https://lib.byu.edu/about/history/"
+      },
+      {
+        question: "In what year was the Ernest L. Wilkinson Student Center completed?",
+        answers: ["1954", "1964", "1971", "1993"],
+        correct: "1964",
+        fact: "The Wilkinson Student Center was completed in 1964 and named for a BYU president.",
+        sourceName: "BYU Library Special Collections: Wilkinson Center",
+        sourceUrl: "https://archives.lib.byu.edu/repositories/byu-archives/resources/upb_ua998"
+      },
+      {
+        question: "When did the Marriott Center hold its first basketball game?",
+        answers: [
+          "December 3, 1971",
+          "January 16, 1908",
+          "October 10, 1962",
+          "April 15, 1993"
+        ],
+        correct: "December 3, 1971",
+        fact: "The Marriott Center's opening basketball game was held on December 3, 1971.",
+        sourceName: "BYU Library Special Collections: Marriott Center",
+        sourceUrl: "https://archives.lib.byu.edu/agents/corporate_entities/3222"
+      },
+      {
+        question: "In what year did the BYU Museum of Art first open?",
+        answers: ["1964", "1973", "1984", "1993"],
+        correct: "1993",
+        fact: "The BYU Museum of Art first opened in 1993.",
+        sourceName: "BYU Library Special Collections: Museum of Art",
+        sourceUrl: "https://archives.lib.byu.edu/repositories/byu-archives/resources/upb_mss2671"
+      }
+    ];
+
+    function shuffle(items) {
+      const shuffled = [...items];
+
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      return shuffled;
+    }
+
+    const welcome = document.getElementById("welcome");
+    const quiz = document.getElementById("quiz");
+    const results = document.getElementById("results");
+    const questionCount = document.getElementById("question-count");
+    const scoreDisplay = document.getElementById("score");
+    const progressTrack = document.querySelector(".progress-track");
+    const progressBar = document.getElementById("progress-bar");
+    const questionText = document.getElementById("question");
+    const choices = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+    const sourceLink = document.getElementById("source-link");
+    const nextButton = document.getElementById("next-button");
+    const finalScore = document.getElementById("final-score");
+    const finalMessage = document.getElementById("final-message");
+
+    let round = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    function startGame() {
+      round = shuffle(questionBank);
+      currentQuestion = 0;
+      score = 0;
+
+      welcome.hidden = true;
+      results.hidden = true;
+      quiz.hidden = false;
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = round[currentQuestion];
+
+      questionCount.textContent = `Question ${currentQuestion + 1} of ${round.length}`;
+      scoreDisplay.textContent = score;
+      progressTrack.setAttribute("aria-valuenow", currentQuestion);
+      progressBar.style.width = `${(currentQuestion / round.length) * 100}%`;
+      questionText.textContent = item.question;
+      feedback.textContent = "";
+      sourceLink.hidden = true;
+      nextButton.hidden = true;
+      nextButton.textContent =
+        currentQuestion === round.length - 1 ? "See My Results" : "Next Question";
+
+      choices.replaceChildren();
+
+      shuffle(item.answers).forEach((answer) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer-button";
+        button.textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(answer));
+        choices.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(answer) {
+      if (answered) return;
+      answered = true;
+
+      const item = round[currentQuestion];
+      const isCorrect = answer === item.correct;
+
+      if (isCorrect) {
+        score++;
+      }
+
+      scoreDisplay.textContent = score;
+
+      Array.from(choices.children).forEach((button) => {
+        button.disabled = true;
+
+        if (button.textContent === item.correct) {
+          button.classList.add("correct-answer");
+        } else if (button.textContent === answer) {
+          button.classList.add("wrong-answer");
+        }
+      });
+
+      feedback.textContent =
+        `${isCorrect ? "Correct!" : "Not quite."} ${item.fact}`;
+
+      sourceLink.href = item.sourceUrl;
+      sourceLink.textContent = `Source: ${item.sourceName}`;
+      sourceLink.hidden = false;
+      nextButton.hidden = false;
+    }
+
+    function showResults() {
+      quiz.hidden = true;
+      results.hidden = false;
+      progressBar.style.width = "100%";
+      progressTrack.setAttribute("aria-valuenow", round.length);
+      finalScore.textContent = `You scored ${score} out of ${round.length}.`;
+
+      if (score === round.length) {
+        finalMessage.textContent = "Perfect score! You know your BYU campus history.";
+      } else if (score >= 6) {
+        finalMessage.textContent = "Nice work! You know a lot about BYU's buildings.";
+      } else {
+        finalMessage.textContent = "Good start. Play again to learn more campus history.";
+      }
+    }
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("restart-button").addEventListener("click", startGame);
+
+    nextButton.addEventListener("click", () => {
+      if (!answered) return;
+
+      if (currentQuestion === round.length - 1) {
+        showResults();
+      } else {
+        currentQuestion++;
+        renderQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
